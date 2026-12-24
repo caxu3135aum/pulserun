@@ -12,8 +12,26 @@
 }
 
 * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Noto Sans Thai', -apple-system, sans-serif; }
-body { background: #030406; color: var(--text); display: flex; justify-content: center; min-height: 100vh; overflow-x: hidden; }
-.app-shell { width: 100%; max-width: 430px; min-height: 100vh; background: var(--bg); position: relative; padding-bottom: 84px; overflow-x: hidden; }
+body {
+  background: #030406;
+  color: var(--text);
+  display: flex;
+  justify-content: center;
+  align-items: flex-start;
+  min-height: 100vh;
+  margin: 0;
+  overflow-x: hidden;
+}
+.app-shell {
+  width: 100%;
+  max-width: 430px;
+  min-height: auto;
+  background: var(--bg);
+  position: relative;
+  padding-bottom: 90px;
+  overflow-x: hidden;
+  margin: 0 auto;
+}
 
 .page { display: none; padding: 18px 18px 24px; animation: fadeIn 0.2s ease; }
 .page.active { display: block; }
@@ -211,10 +229,13 @@ h3 { font-size: 16px; font-weight: 600; }
   justify-content: center;
 }
 
-/* ปรับแผนที่ OpenStreetMap ให้เป็น Dark Mode */
+/* ปรับแผนที่ OpenStreetMap/Esri ให้เป็น Dark Mode */
+#summary-map,
+#live-map {
+  background-color: #10151d;
+}
 #summary-map .leaflet-tile-pane,
 #live-map .leaflet-tile-pane {
-  /* เพิ่ม grayscale และปรับ brightness ให้เป็นโทนเทาดำเท่ๆ */
   filter: grayscale(100%) invert(100%) brightness(90%) contrast(95%);
 }
 
