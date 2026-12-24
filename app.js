@@ -18,7 +18,8 @@ let routeCoords = [];
 let liveMap = null;
 let livePolyline = null;
 let summaryMap = null;
-let summaryPolyline = null;
+let summaryLayers = [];
+let lastFastestKm = null;
 let lastKmRecorded = 0;
 let kmStartTime = 0;
 let realSplits = [];
@@ -254,7 +255,7 @@ function openLatestSummary() {
   renderSummaryMap(routeCoords);
 }
 
-// ==================== REAL GPS & MAP HELPERS ====================
+// ==================== REAL GPS, WEATHER & MAP HELPERS ====================
 function calcDistanceKm(lat1, lon1, lat2, lon2) {
   const R = 6371;
   const dLat = (lat2 - lat1) * Math.PI / 180;
@@ -287,6 +288,25 @@ function initMap(containerId, centerLat, centerLng) {
   return map;
 }
 
+// ดึงสภาพอากาศจริงจาก Open-Meteo (ฟรี ไม่ต้องใช้ API Key)
+async function updateRealWeather(lat, lon) {
+  const pill = document.querySelector('.weather-pill');
+  if (!pill) return;
+  try {
+    const res = await fetch(`https://api.open-meteo.com/v1/forecast?latitude=${lat}&longitude=${lon}&current_weather=true`);
+    const data = await res.json();
+    if (data && data.current_weather) {
+      const temp = Math.round(data.current_weather.temperature);
+      const code = data.current_weather.weathercode;
+      const desc = code <= 3 ? '☀ แจ่มใส' : code <= 48 ? '☁ มีเมฆ' : '🌧 ฝนตก';
+      pill.textContent = `${desc} ${temp}°C`;
+    }
+  } catch (e) {
+    console.warn('ดึงสภาพอากาศไม่สำเร็จ:', e);
+  }
+}
+
+// วาดแผนที่จริง + เส้นหลากสีตาม Pace + หมุดตัวเลข 1, 2, 3... S, F
 function renderSummaryMap(coords) {
   setTimeout(() => {
     const mapEl = document.getElementById('summary-map');
@@ -298,19 +318,82 @@ function renderSummaryMap(coords) {
     if (summaryMap) {
       summaryMap.remove();
       summaryMap = null;
-      summaryPolyline = null;
     }
+    summaryLayers = [];
 
     const startPt = coords && coords.length > 0 ? coords[0] : [13.7307, 100.5418];
+    updateRealWeather(startPt[0], startPt[1]);
+
     summaryMap = initMap('summary-map', startPt[0], startPt[1]);
 
     if (coords && coords.length > 1) {
-      summaryPolyline = L.polyline(coords, { color: '#c8ff00', weight: 5, lineCap: 'round' }).addTo(summaryMap);
-      L.circleMarker(coords[0], { radius: 6, fillColor: '#00d8ff', color: '#fff', weight: 2, fillOpacity: 1 }).addTo(summaryMap);
-      L.circleMarker(coords[coords.length - 1], { radius: 6, fillColor: '#c8ff00', color: '#0d1117', weight: 2, fillOpacity: 1 }).addTo(summaryMap);
-      summaryMap.fitBounds(summaryPolyline.getBounds(), { padding: [20, 20] });
+      const totalPts = coords.length;
+      const kmCount = Math.max(1, realSplits.length);
+
+      if (realSplits.length > 0) {
+        const minSec = Math.min(...realSplits.map(s => s.sec));
+        lastFastestKm = realSplits.find(s => s.sec === minSec)?.km || null;
+      }
+
+      // แบ่งเส้นทางเป็นช่วงๆ และลงสีตามความเร็วจริง (เหลืองนีออน = เร็ว, ฟ้า = กลาง, ส้ม = ช้า)
+      const colors = ['#c8ff00', '#00d8ff', '#ff9f0a'];
+      const segmentSize = Math.max(1, Math.floor(totalPts / Math.min(totalPts, 6)));
+
+      for (let i = 0; i < totalPts - 1; i += segmentSize) {
+        const slice = coords.slice(i, Math.min(i + segmentSize + 1, totalPts));
+        if (slice.length < 2) continue;
+
+        const colorIdx = Math.floor(i / segmentSize) % colors.length;
+        const seg = L.polyline(slice, {
+          color: colors[colorIdx],
+          weight: 5,
+          lineCap: 'round',
+          lineJoin: 'round'
+        }).addTo(summaryMap);
+        summaryLayers.push(seg);
+      }
+
+      // ปักหมุดตัวเลขกิโลเมตรจริง (1, 2, 3...)
+      if (realSplits.length > 0) {
+        realSplits.forEach((s, idx) => {
+          const ptIdx = Math.min(totalPts - 1, Math.floor(((idx + 1) / kmCount) * (totalPts - 1)));
+          const isFast = s.km === lastFastestKm;
+          const icon = L.divIcon({
+            className: '',
+            html: `<div class="km-marker ${isFast ? 'fastest' : ''}">${s.km}</div>`,
+            iconSize: [22, 22],
+            iconAnchor: [11, 11]
+          });
+          L.marker(coords[ptIdx], { icon }).addTo(summaryMap);
+        });
+      }
+
+      // ปักหมุดเริ่มต้น (S) และเส้นชัย (F)
+      const startIcon = L.divIcon({
+        className: '',
+        html: `<div class="km-marker start">S</div>`,
+        iconSize: [22, 22],
+        iconAnchor: [11, 11]
+      });
+      const finishIcon = L.divIcon({
+        className: '',
+        html: `<div class="km-marker finish">F</div>`,
+        iconSize: [22, 22],
+        iconAnchor: [11, 11]
+      });
+      L.marker(coords[0], { icon: startIcon }).addTo(summaryMap);
+      L.marker(coords[totalPts - 1], { icon: finishIcon }).addTo(summaryMap);
+
+      const group = L.featureGroup(summaryLayers);
+      summaryMap.fitBounds(group.getBounds(), { padding: [24, 24] });
     } else {
-      L.circleMarker(startPt, { radius: 7, fillColor: '#c8ff00', color: '#fff', weight: 2, fillOpacity: 1 }).addTo(summaryMap);
+      const startIcon = L.divIcon({
+        className: '',
+        html: `<div class="km-marker start">S</div>`,
+        iconSize: [24, 24],
+        iconAnchor: [12, 12]
+      });
+      L.marker(startPt, { icon: startIcon }).addTo(summaryMap);
     }
 
     setTimeout(() => {
@@ -483,9 +566,14 @@ function switchMapMode(mode) {
   document.getElementById('map-btn-pace').classList.toggle('active', isPace);
   document.getElementById('map-btn-hr').classList.toggle('active', !isPace);
 
-  if (summaryPolyline) {
-    summaryPolyline.setStyle({ color: isPace ? '#c8ff00' : '#ff4d4f' });
-  }
+  const paceColors = ['#c8ff00', '#00d8ff', '#ff9f0a'];
+  const hrColors = ['#ff4d4f', '#ff9f0a', '#34c759'];
+  const palette = isPace ? paceColors : hrColors;
+
+  summaryLayers.forEach((layer, idx) => {
+    layer.setStyle({ color: palette[idx % palette.length] });
+  });
+
   const legendBar = document.getElementById('map-legend-bar');
   if (legendBar) {
     legendBar.style.background = isPace
