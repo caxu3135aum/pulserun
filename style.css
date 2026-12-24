@@ -188,3 +188,25 @@ h3 { font-size: 16px; font-weight: 600; }
 .nav-item { background: none; border: none; color: var(--muted); display: flex; flex-direction: column; align-items: center; gap: 4px; font-size: 11px; cursor: pointer; }
 .nav-icon { font-size: 18px; }
 .nav-item.active { color: var(--lime); font-weight: 600; }
+
+/* Page 6: Account */
+.account-hero-card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  padding: 24px 16px;
+}
+.account-avatar {
+  width: 76px;
+  height: 76px;
+  font-size: 32px;
+  border-width: 3px;
+}
+.account-badges {
+  display: flex;
+  gap: 8px;
+  margin-top: 12px;
+  flex-wrap: wrap;
+  justify-content: center;
+}
