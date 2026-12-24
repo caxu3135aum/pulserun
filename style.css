@@ -22,19 +22,25 @@ body {
   margin: 0;
   overflow-x: hidden;
 }
+/* กรอบแอปหลัก - รวมเนื้อหาและแถบด้านล่างเป็นก้อนเดียวกัน */
 .app-shell {
   width: 100%;
   max-width: 430px;
-  min-height: auto;
+  min-height: 100vh; /* ถ้าอยากให้ย่อขนาดตามเนื้อหาเป๊ะๆ เปลี่ยนเป็น auto ได้ครับ */
   background: var(--bg);
   position: relative;
-  padding-bottom: 0;
-  overflow-x: clip; /* ใช้ clip แทน hidden เพื่อให้ position: sticky ทำงานได้ปกติ */
+  display: flex;
+  flex-direction: column;
   margin: 0 auto;
+  overflow-x: hidden;
+  padding-bottom: 0;
 }
 
 .page { display: none; padding: 18px 18px 24px; animation: fadeIn 0.2s ease; }
-.page.active { display: block; }
+.page.active {
+  display: block;
+  flex: 1;
+}
 @keyframes fadeIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
 
 .lime-text { color: var(--lime); }
@@ -204,8 +210,7 @@ h3 { font-size: 16px; font-weight: 600; }
 /* Bottom Nav */
 /* Bottom Nav - ติดต่อท้ายเนื้อหาและลอยอยู่ด้านล่างพอดีแม้ตอนซูมออก */
 .bottom-nav {
-  position: sticky;
-  bottom: 0;
+  position: relative;
   width: 100%;
   background: rgba(12, 16, 22, 0.96);
   backdrop-filter: blur(10px);
@@ -213,7 +218,7 @@ h3 { font-size: 16px; font-weight: 600; }
   display: grid;
   grid-template-columns: repeat(4, 1fr);
   padding: 10px 8px;
-  z-index: 100;
+  margin-top: auto;
 }
 .nav-item { background: none; border: none; color: var(--muted); display: flex; flex-direction: column; align-items: center; gap: 4px; font-size: 11px; cursor: pointer; }
 .nav-icon { font-size: 18px; }
