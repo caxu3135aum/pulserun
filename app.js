@@ -278,7 +278,7 @@ function initMap(containerId, centerLat, centerLng) {
   const el = document.getElementById(containerId);
   if (!el || typeof L === 'undefined') return null;
   const map = L.map(containerId, { zoomControl: false, attributionControl: false }).setView([centerLat, centerLng], 15);
-  L.tileLayer('https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png', { maxZoom: 19 }).addTo(map);
+  L.tileLayer('https://{s}.basemaps.openstreetmap.org/dark_all/{z}/{x}/{y}{r}.png', { maxZoom: 19 }).addTo(map);
   return map;
 }
 

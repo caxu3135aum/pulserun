@@ -210,3 +210,9 @@ h3 { font-size: 16px; font-weight: 600; }
   flex-wrap: wrap;
   justify-content: center;
 }
+
+/* ปรับแผนที่ OpenStreetMap ให้เป็น Dark Mode */
+#summary-map .leaflet-tile-pane,
+#live-map .leaflet-tile-pane {
+  filter: invert(100%) hue-rotate(180deg) brightness(95%) contrast(90%);
+}
