@@ -12,6 +12,17 @@ let simulatedDistance = 0;
 let lapCount = 0;
 let lastCompletedRun = null;
 
+// Real GPS & Map State
+let gpsWatchId = null;
+let routeCoords = [];
+let liveMap = null;
+let livePolyline = null;
+let summaryMap = null;
+let summaryPolyline = null;
+let lastKmRecorded = 0;
+let kmStartTime = 0;
+let realSplits = [];
+
 // ==================== INITIALIZATION ====================
 document.addEventListener('DOMContentLoaded', () => {
   document.getElementById('today-date').textContent = new Date().toLocaleDateString('th-TH', {
@@ -133,14 +144,13 @@ function logout() {
 
 // ==================== NAVIGATION ====================
 function navigateTo(pageId) {
-    if (pageId === 'home' || pageId === 'stats') loadDashboardData();
-  if (pageId === 'account') loadAccountData();
   document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
   document.getElementById(`page-${pageId}`).classList.add('active');
   document.getElementById('bottom-nav').style.display = (pageId === 'login' || pageId === 'run' || pageId === 'summary') ? 'none' : 'grid';
   document.querySelectorAll('.nav-item').forEach(btn => btn.classList.toggle('active', btn.dataset.target === pageId));
 
   if (pageId === 'home' || pageId === 'stats') loadDashboardData();
+  if (pageId === 'account') loadAccountData();
 }
 
 function showNotification() {
@@ -241,19 +251,10 @@ function openLatestSummary() {
     { km: 6, pace: '5:31', pct: 50, fastest: false }
   ]);
   navigateTo('summary');
+  renderSummaryMap(routeCoords);
 }
 
-// ==================== REAL GPS & MAP STATE ====================
-let gpsWatchId = null;
-let routeCoords = []; // เก็บพิกัด [lat, lng] จริงทั้งหมด
-let liveMap = null;
-let livePolyline = null;
-let summaryMap = null;
-let lastKmRecorded = 0;
-let kmStartTime = 0;
-let realSplits = [];
-
-// สูตรคำนวณระยะทางจริงระหว่างพิกัด 2 จุด (Haversine Formula -> หน่วยเป็น กม.)
+// ==================== REAL GPS & MAP HELPERS ====================
 function calcDistanceKm(lat1, lon1, lat2, lon2) {
   const R = 6371;
   const dLat = (lat2 - lat1) * Math.PI / 180;
@@ -275,10 +276,42 @@ function calcPaceStr(distanceKm, seconds) {
 
 function initMap(containerId, centerLat, centerLng) {
   const el = document.getElementById(containerId);
-  if (!el) return null;
-  const map = L.map(containerId, { zoomControl: false, attributionControl: false }).setView([centerLat, centerLng], 16);
+  if (!el || typeof L === 'undefined') return null;
+  const map = L.map(containerId, { zoomControl: false, attributionControl: false }).setView([centerLat, centerLng], 15);
   L.tileLayer('https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png', { maxZoom: 19 }).addTo(map);
   return map;
+}
+
+function renderSummaryMap(coords) {
+  setTimeout(() => {
+    const mapEl = document.getElementById('summary-map');
+    if (!mapEl || typeof L === 'undefined') {
+      console.error('ไม่พบ #summary-map หรือ Leaflet ยังโหลดไม่เสร็จ');
+      return;
+    }
+
+    if (summaryMap) {
+      summaryMap.remove();
+      summaryMap = null;
+      summaryPolyline = null;
+    }
+
+    const startPt = coords && coords.length > 0 ? coords[0] : [13.7307, 100.5418];
+    summaryMap = initMap('summary-map', startPt[0], startPt[1]);
+
+    if (coords && coords.length > 1) {
+      summaryPolyline = L.polyline(coords, { color: '#c8ff00', weight: 5, lineCap: 'round' }).addTo(summaryMap);
+      L.circleMarker(coords[0], { radius: 6, fillColor: '#00d8ff', color: '#fff', weight: 2, fillOpacity: 1 }).addTo(summaryMap);
+      L.circleMarker(coords[coords.length - 1], { radius: 6, fillColor: '#c8ff00', color: '#0d1117', weight: 2, fillOpacity: 1 }).addTo(summaryMap);
+      summaryMap.fitBounds(summaryPolyline.getBounds(), { padding: [20, 20] });
+    } else {
+      L.circleMarker(startPt, { radius: 7, fillColor: '#c8ff00', color: '#fff', weight: 2, fillOpacity: 1 }).addTo(summaryMap);
+    }
+
+    setTimeout(() => {
+      if (summaryMap) summaryMap.invalidateSize();
+    }, 250);
+  }, 150);
 }
 
 // ==================== START REAL GPS RUN ====================
@@ -308,7 +341,6 @@ function startLiveRun() {
 
   navigateTo('run');
 
-  // ตัวจับเวลาจริง
   runInterval = setInterval(() => {
     if (isPaused) return;
     elapsedSeconds += 1;
@@ -316,21 +348,17 @@ function startLiveRun() {
     document.getElementById('live-pace').textContent = calcPaceStr(simulatedDistance, elapsedSeconds);
   }, 1000);
 
-  // เริ่มติดตามตำแหน่ง GPS จริง
   if ('geolocation' in navigator) {
     gpsWatchId = navigator.geolocation.watchPosition(
       (pos) => {
         if (isPaused) return;
         const { latitude, longitude, accuracy } = pos.coords;
-        // กรองจุดที่คลาดเคลื่อนเกินไป (> 30 เมตร)
         if (accuracy > 30 && routeCoords.length > 0) return;
 
         const newPoint = [latitude, longitude];
-
         if (routeCoords.length > 0) {
           const prev = routeCoords[routeCoords.length - 1];
           const delta = calcDistanceKm(prev[0], prev[1], latitude, longitude);
-          // บวกเฉพาะเมื่อขยับจริงเกิน 3 เมตร เพื่อไม่ให้ GPS แกว่ง
           if (delta >= 0.003) {
             simulatedDistance += delta;
             routeCoords.push(newPoint);
@@ -339,12 +367,10 @@ function startLiveRun() {
           routeCoords.push(newPoint);
         }
 
-        // อัปเดตตัวเลขจริงบนหน้าจอ
         document.getElementById('live-distance').textContent = simulatedDistance.toFixed(2);
         document.getElementById('live-cal').textContent = Math.round(simulatedDistance * 65);
         document.getElementById('live-pace').textContent = calcPaceStr(simulatedDistance, elapsedSeconds);
 
-        // บันทึก Split อัตโนมัติทุกๆ 1 กม.
         if (Math.floor(simulatedDistance) > lastKmRecorded) {
           lastKmRecorded = Math.floor(simulatedDistance);
           const splitSec = elapsedSeconds - kmStartTime;
@@ -356,7 +382,6 @@ function startLiveRun() {
           });
         }
 
-        // วาดเส้นทางบนแผนที่ Live (ถ้ามี <div id="live-map">)
         if (document.getElementById('live-map')) {
           if (!liveMap) {
             liveMap = initMap('live-map', latitude, longitude);
@@ -376,67 +401,6 @@ function startLiveRun() {
   } else {
     alert('อุปกรณ์นี้ไม่รองรับ GPS');
   }
-}
-
-function finishRun() {
-  if (isLocked) { alert('หน้าจอล็อกอยู่ กดไอคอนแม่กุญแจมุมขวาบนเพื่อปลดล็อกก่อนครับ'); return; }
-  clearInterval(runInterval);
-  if (gpsWatchId !== null) {
-    navigator.geolocation.clearWatch(gpsWatchId);
-    gpsWatchId = null;
-  }
-
-  const dist = Number(simulatedDistance.toFixed(2));
-  const dur = Math.max(1, elapsedSeconds);
-  const avgPace = calcPaceStr(dist, dur);
-  const cal = Math.round(dist * 65);
-
-  lastCompletedRun = {
-    distance_km: dist,
-    duration_seconds: dur,
-    avg_pace: avgPace,
-    avg_hr: 0, // เบราว์เซอร์ทั่วไปอ่านชีพจรจากนาฬิกาโดยตรงไม่ได้
-    calories: cal,
-    mode: selectedMode,
-    route: routeCoords
-  };
-
-  document.getElementById('summary-date').textContent = new Date().toLocaleDateString('th-TH', {
-    day: 'numeric', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit'
-  });
-  document.getElementById('sum-dist').innerHTML = `${dist.toFixed(2)} <small>กม.</small>`;
-  document.getElementById('sum-time').textContent = `${Math.floor(dur / 60)}:${String(dur % 60).padStart(2, '0')}`;
-  document.getElementById('sum-pace').textContent = avgPace;
-  document.getElementById('sum-cal').innerHTML = `${cal} <small>kcal</small>`;
-
-  // แสดง Splits จริง (ถ้ายังไม่ถึง 1 กม. จะแสดงเศษระยะที่วิ่งได้)
-  if (realSplits.length > 0) {
-    const minSec = Math.min(...realSplits.map(s => s.sec));
-    const maxSec = Math.max(...realSplits.map(s => s.sec));
-    renderSplitsBar(realSplits.map(s => ({
-      km: s.km,
-      pace: s.pace,
-      pct: maxSec === minSec ? 90 : Math.round(45 + ((maxSec - s.sec) / (maxSec - minSec)) * 50),
-      fastest: s.sec === minSec
-    })));
-  } else {
-    renderSplitsBar([{ km: 'รวม', pace: avgPace, pct: 75, fastest: true }]);
-  }
-
-  navigateTo('summary');
-
-  // วาดแผนที่เส้นทางจริงในหน้าสรุปผล
-  setTimeout(() => {
-    if (summaryMap) { summaryMap.remove(); summaryMap = null; }
-    const startPt = routeCoords.length > 0 ? routeCoords[0] : [13.7307, 100.5418];
-    summaryMap = initMap('summary-map', startPt[0], startPt[1]);
-    if (summaryMap && routeCoords.length > 0) {
-      const poly = L.polyline(routeCoords, { color: '#c8ff00', weight: 5, lineCap: 'round' }).addTo(summaryMap);
-      L.circleMarker(routeCoords[0], { radius: 6, fillColor: '#00d8ff', color: '#fff', weight: 2, fillOpacity: 1 }).addTo(summaryMap);
-      L.circleMarker(routeCoords[routeCoords.length - 1], { radius: 6, fillColor: '#c8ff00', color: '#0d1117', weight: 2, fillOpacity: 1 }).addTo(summaryMap);
-      summaryMap.fitBounds(poly.getBounds(), { padding: [20, 20] });
-    }
-  }, 150);
 }
 
 function toggleSound() {
@@ -463,25 +427,49 @@ function recordLap() {
 function finishRun() {
   if (isLocked) { alert('หน้าจอล็อกอยู่ กดไอคอนแม่กุญแจมุมขวาบนเพื่อปลดล็อกก่อนครับ'); return; }
   clearInterval(runInterval);
-  const dist = Math.max(0.5, Number(simulatedDistance.toFixed(2)));
-  const dur = Math.max(60, elapsedSeconds);
-  const cal = Math.round(dist * 70);
+  if (gpsWatchId !== null) {
+    navigator.geolocation.clearWatch(gpsWatchId);
+    gpsWatchId = null;
+  }
 
-  lastCompletedRun = { distance_km: dist, duration_seconds: dur, avg_pace: '5:24', avg_hr: 156, calories: cal, mode: selectedMode };
-  document.getElementById('summary-date').textContent = new Date().toLocaleDateString('th-TH', { day: 'numeric', month: 'short', year: 'numeric' });
+  const dist = Number(simulatedDistance.toFixed(2));
+  const dur = Math.max(1, elapsedSeconds);
+  const avgPace = calcPaceStr(dist, dur);
+  const cal = Math.round(dist * 65);
+
+  lastCompletedRun = {
+    distance_km: dist,
+    duration_seconds: dur,
+    avg_pace: avgPace,
+    avg_hr: 0,
+    calories: cal,
+    mode: selectedMode,
+    route: routeCoords
+  };
+
+  document.getElementById('summary-date').textContent = new Date().toLocaleDateString('th-TH', {
+    day: 'numeric', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit'
+  });
   document.getElementById('sum-dist').innerHTML = `${dist.toFixed(2)} <small>กม.</small>`;
   document.getElementById('sum-time').textContent = `${Math.floor(dur / 60)}:${String(dur % 60).padStart(2, '0')}`;
+  document.getElementById('sum-pace').textContent = avgPace;
   document.getElementById('sum-cal').innerHTML = `${cal} <small>kcal</small>`;
 
-  renderSplitsBar([
-    { km: 1, pace: '5:34', pct: 48, fastest: false },
-    { km: 2, pace: '5:22', pct: 68, fastest: false },
-    { km: 3, pace: '5:08', pct: 95, fastest: true },
-    { km: 4, pace: '5:19', pct: 74, fastest: false },
-    { km: 5, pace: '5:28', pct: 56, fastest: false },
-    { km: 6, pace: '5:31', pct: 50, fastest: false }
-  ]);
+  if (realSplits.length > 0) {
+    const minSec = Math.min(...realSplits.map(s => s.sec));
+    const maxSec = Math.max(...realSplits.map(s => s.sec));
+    renderSplitsBar(realSplits.map(s => ({
+      km: s.km,
+      pace: s.pace,
+      pct: maxSec === minSec ? 90 : Math.round(45 + ((maxSec - s.sec) / (maxSec - minSec)) * 50),
+      fastest: s.sec === minSec
+    })));
+  } else {
+    renderSplitsBar([{ km: 'รวม', pace: avgPace, pct: 75, fastest: true }]);
+  }
+
   navigateTo('summary');
+  renderSummaryMap(routeCoords);
 }
 
 // ==================== SUMMARY MAP & SPLITS ====================
@@ -489,13 +477,16 @@ function switchMapMode(mode) {
   const isPace = mode === 'pace';
   document.getElementById('map-btn-pace').classList.toggle('active', isPace);
   document.getElementById('map-btn-hr').classList.toggle('active', !isPace);
-  document.getElementById('map-route-1').setAttribute('stroke', isPace ? '#c8ff00' : '#ff4d4f');
-  document.getElementById('map-route-2').setAttribute('stroke', isPace ? '#00d8ff' : '#ff9f0a');
-  document.getElementById('map-route-3').setAttribute('stroke', isPace ? '#ff9f0a' : '#ff4d4f');
-  document.getElementById('map-route-4').setAttribute('stroke', isPace ? '#c8ff00' : '#34c759');
-  document.getElementById('map-legend-bar').style.background = isPace
-    ? 'linear-gradient(90deg, #c8ff00, #00d8ff, #ff9f0a)'
-    : 'linear-gradient(90deg, #ff4d4f, #ff9f0a, #34c759)';
+
+  if (summaryPolyline) {
+    summaryPolyline.setStyle({ color: isPace ? '#c8ff00' : '#ff4d4f' });
+  }
+  const legendBar = document.getElementById('map-legend-bar');
+  if (legendBar) {
+    legendBar.style.background = isPace
+      ? 'linear-gradient(90deg, #c8ff00, #00d8ff, #ff9f0a)'
+      : 'linear-gradient(90deg, #ff4d4f, #ff9f0a, #34c759)';
+  }
 }
 
 function renderSplitsBar(splits) {
@@ -635,7 +626,7 @@ async function saveProfileChanges() {
 
   alert('บันทึกข้อมูลบัญชีเรียบร้อยแล้ว!');
   loadAccountData();
-  loadDashboardData(); // ซิงค์ชื่อและเป้าหมายใหม่กลับไปที่หน้าหลักทันที
+  loadDashboardData();
 }
 
 // ==================== HELPERS ====================
