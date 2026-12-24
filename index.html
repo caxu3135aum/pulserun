@@ -297,27 +297,10 @@
             <button type="button" class="map-toggle-btn" id="map-btn-hr" onclick="switchMapMode('hr')">ชีพจร</button>
           </div>
         </div>
-        <!-- เปลี่ยนจาก <svg class="route-svg"> เป็น div นี้ -->
-        <div id="summary-map" style="width: 100%; height: 190px; border-radius: 14px; overflow: hidden;"></div>
-          <!-- Park background grid -->
-          <rect x="0" y="0" width="320" height="155" rx="14" fill="#10151d"/>
-          <path d="M25 25 L295 35 L285 130 L35 120 Z" fill="#131c18"/>
-          <ellipse cx="195" cy="75" rx="45" ry="26" fill="#0d1824"/>
-          <!-- Route Path -->
-          <path id="map-route-1" d="M60 112 C45 75, 75 28, 125 28" stroke="#c8ff00" stroke-width="5" stroke-linecap="round"/>
-          <path id="map-route-2" d="M125 28 C165 28, 200 28, 225 40" stroke="#00d8ff" stroke-width="5" stroke-linecap="round"/>
-          <path id="map-route-3" d="M225 40 C268 58, 275 105, 215 118" stroke="#ff9f0a" stroke-width="5" stroke-linecap="round"/>
-          <path id="map-route-4" d="M215 118 C165 124, 100 120, 60 112" stroke="#c8ff00" stroke-width="5" stroke-linecap="round"/>
-          <!-- Kilometer Markers -->
-          <g font-size="10" font-weight="700" text-anchor="middle">
-            <circle cx="72" cy="52" r="9" fill="#0d1117" stroke="#fff" stroke-width="1.5"/><text x="72" y="55.5" fill="#fff">1</text>
-            <circle cx="128" cy="28" r="9" fill="#0d1117" stroke="#fff" stroke-width="1.5"/><text x="128" y="31.5" fill="#fff">2</text>
-            <circle cx="222" cy="39" r="9" fill="#c8ff00" stroke="#0d1117" stroke-width="1.5"/><text x="222" y="42.5" fill="#0d1117">3</text>
-            <circle cx="262" cy="94" r="9" fill="#0d1117" stroke="#fff" stroke-width="1.5"/><text x="262" y="97.5" fill="#fff">4</text>
-            <circle cx="155" cy="120" r="9" fill="#0d1117" stroke="#fff" stroke-width="1.5"/><text x="155" y="123.5" fill="#fff">5</text>
-            <circle cx="66" cy="112" r="9" fill="#fff"/><text x="66" y="115.5" fill="#0d1117">F</text>
-          </g>
-        </svg>
+
+        <!-- กล่องแผนที่จริง Leaflet.js -->
+        <div id="summary-map" style="width: 100%; height: 200px; border-radius: 14px; overflow: hidden; z-index: 1;"></div>
+
         <div class="map-legend">
           <span>เร็ว</span>
           <div class="legend-bar" id="map-legend-bar"></div>
@@ -379,7 +362,7 @@
     <section id="page-stats" class="page">
       <header class="top-header">
         <h2>สถิติการวิ่ง</h2>
-        <button type="button" class="icon-circle-btn" onclick="alert('บัญชีผู้ใช้งาน: ' + document.getElementById('runner-name').textContent)">👤</button>
+        <button type="button" class="icon-circle-btn" onclick="navigateTo('account')">👤</button>
       </header>
 
       <div class="period-tabs">
@@ -450,7 +433,7 @@
       </div>
     </section>
 
-<!-- ==================== PAGE 6: ACCOUNT ==================== -->
+    <!-- ==================== PAGE 6: ACCOUNT ==================== -->
     <section id="page-account" class="page">
       <header class="top-header">
         <h2>บัญชีของฉัน</h2>
