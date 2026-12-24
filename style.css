@@ -28,8 +28,8 @@ body {
   min-height: auto;
   background: var(--bg);
   position: relative;
-  padding-bottom: 90px;
-  overflow-x: hidden;
+  padding-bottom: 0;
+  overflow-x: clip; /* ใช้ clip แทน hidden เพื่อให้ position: sticky ทำงานได้ปกติ */
   margin: 0 auto;
 }
 
@@ -202,7 +202,19 @@ h3 { font-size: 16px; font-weight: 600; }
 .delete-btn { border-color: rgba(255, 77, 79, 0.4); color: #ff7875; background: rgba(255, 77, 79, 0.1); }
 
 /* Bottom Nav */
-.bottom-nav { position: fixed; bottom: 0; left: 50%; transform: translateX(-50%); width: 100%; max-width: 430px; background: rgba(12, 16, 22, 0.96); backdrop-filter: blur(10px); border-top: 1px solid var(--card-border); display: grid; grid-template-columns: repeat(4, 1fr); padding: 10px 8px; }
+/* Bottom Nav - ติดต่อท้ายเนื้อหาและลอยอยู่ด้านล่างพอดีแม้ตอนซูมออก */
+.bottom-nav {
+  position: sticky;
+  bottom: 0;
+  width: 100%;
+  background: rgba(12, 16, 22, 0.96);
+  backdrop-filter: blur(10px);
+  border-top: 1px solid var(--card-border);
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  padding: 10px 8px;
+  z-index: 100;
+}
 .nav-item { background: none; border: none; color: var(--muted); display: flex; flex-direction: column; align-items: center; gap: 4px; font-size: 11px; cursor: pointer; }
 .nav-icon { font-size: 18px; }
 .nav-item.active { color: var(--lime); font-weight: 600; }
