@@ -252,7 +252,23 @@ function openLatestSummary() {
     { km: 6, pace: '5:31', pct: 50, fastest: false }
   ]);
   navigateTo('summary');
-  renderSummaryMap(routeCoords);
+
+  // ถ้ามีเส้นทางวิ่งจริงอยู่แล้วให้วาดเลย ถ้าไม่มีให้ดึงตำแหน่งปัจจุบันจาก GPS
+  if (routeCoords && routeCoords.length > 0) {
+    renderSummaryMap(routeCoords);
+  } else if ('geolocation' in navigator) {
+    navigator.geolocation.getCurrentPosition(
+      (pos) => {
+        renderSummaryMap([[pos.coords.latitude, pos.coords.longitude]]);
+      },
+      () => {
+        renderSummaryMap([]); // ถ้าดึงไม่ได้ค่อยใช้ค่าเริ่มต้น
+      },
+      { enableHighAccuracy: true, timeout: 8000 }
+    );
+  } else {
+    renderSummaryMap([]);
+  }
 }
 
 // ==================== REAL GPS, WEATHER & MAP HELPERS ====================

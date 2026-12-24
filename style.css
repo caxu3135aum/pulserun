@@ -214,7 +214,8 @@ h3 { font-size: 16px; font-weight: 600; }
 /* ปรับแผนที่ OpenStreetMap ให้เป็น Dark Mode */
 #summary-map .leaflet-tile-pane,
 #live-map .leaflet-tile-pane {
-  filter: invert(100%) hue-rotate(180deg) brightness(95%) contrast(90%);
+  /* เพิ่ม grayscale และปรับ brightness ให้เป็นโทนเทาดำเท่ๆ */
+  filter: grayscale(100%) invert(100%) brightness(90%) contrast(95%);
 }
 
 /* สไตล์หมุดตัวเลขกิโลเมตรบนแผนที่จริง */
