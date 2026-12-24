@@ -278,9 +278,13 @@ function initMap(containerId, centerLat, centerLng) {
   const el = document.getElementById(containerId);
   if (!el || typeof L === 'undefined') return null;
   const map = L.map(containerId, { zoomControl: false, attributionControl: false }).setView([centerLat, centerLng], 15);
-  L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
-  maxZoom: 19
-}).addTo(map);
+
+  // ใช้ Esri World Street Map (ฟรี ไม่ต้องใช้ API Key และโหลดไว)
+  L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/{z}/{y}/{x}', {
+    maxZoom: 19
+  }).addTo(map);
+
+  return map;
 }
 
 function renderSummaryMap(coords) {
