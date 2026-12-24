@@ -278,8 +278,9 @@ function initMap(containerId, centerLat, centerLng) {
   const el = document.getElementById(containerId);
   if (!el || typeof L === 'undefined') return null;
   const map = L.map(containerId, { zoomControl: false, attributionControl: false }).setView([centerLat, centerLng], 15);
-  L.tileLayer('https://{s}.basemaps.openstreetmap.org/dark_all/{z}/{x}/{y}{r}.png', { maxZoom: 19 }).addTo(map);
-  return map;
+  L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
+  maxZoom: 19
+}).addTo(map);
 }
 
 function renderSummaryMap(coords) {
