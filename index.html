@@ -33,16 +33,16 @@
 
         <form id="login-form" class="login-form">
           <div class="input-group" id="name-group" style="display: none;">
-            <label>ชื่อที่แสดง (จะไปขึ้นบนหน้าหลัก)</label>
-            <input type="text" id="signup-name" placeholder="เช่น สุภาวรรณ" />
+            <label>ชื่อที่แสดง</label>
+            <input type="text" id="signup-name" placeholder="เช่น สุภาวรรณ สิงห์ทอง" />
           </div>
           <div class="input-group">
-            <label>อีเมล</label>
-            <input type="email" id="login-email" placeholder="example@email.com" required />
+            <label>อีเมลหรือเบอร์โทรศัพท์</label>
+            <input type="email" id="login-email" value="supawan@gmail.com" required />
           </div>
           <div class="input-group">
             <label>รหัสผ่าน</label>
-            <input type="password" id="login-password" placeholder="อย่างน้อย 6 ตัวอักษร" minlength="6" required />
+            <input type="password" id="login-password" placeholder="••••••••" minlength="6" required />
           </div>
           <div class="form-row">
             <label class="checkbox-label">
@@ -55,8 +55,15 @@
 
         <div id="auth-message" class="auth-message" style="display: none;"></div>
 
+        <div class="divider"><span>หรือเข้าสู่ระบบด้วย</span></div>
+
+        <div class="social-buttons">
+          <button type="button" class="btn-social" onclick="alert('ใช้การเข้าสู่ระบบด้วยอีเมล หรือกดทดลองใช้งานด้านล่างครับ')">Apple</button>
+          <button type="button" class="btn-social" onclick="alert('ใช้การเข้าสู่ระบบด้วยอีเมล หรือกดทดลองใช้งานด้านล่างครับ')">G Google</button>
+        </div>
+
         <button type="button" class="btn-guest" onclick="enterAppAsGuest()">
-          ทดลองใช้งานแบบไม่เข้าสู่ระบบ (Guest) →
+          ทดลองใช้งานแบบไม่เข้าสู่ระบบ →
         </button>
       </div>
     </section>
@@ -65,42 +72,45 @@
     <section id="page-home" class="page">
       <header class="top-header">
         <div>
-          <p class="date-label" id="today-date"></p>
-          <h2>สวัสดี, <span id="runner-name">กำลังโหลด...</span></h2>
+          <p class="date-label" id="today-date">พฤหัสบดี 17 ธ.ค. 2026</p>
+          <h2>สวัสดี, <span id="runner-name">สุภาวรรณ</span></h2>
         </div>
-        <div class="avatar-circle" id="runner-avatar">-</div>
+        <div class="avatar-circle" id="runner-avatar">ส</div>
       </header>
 
+      <!-- Weekly Goal Card -->
       <div class="card goal-card">
         <div class="goal-top">
           <div>
             <p class="card-label">เป้าหมายสัปดาห์นี้</p>
-            <h3 class="goal-numbers"><span id="weekly-current">0.0</span> / <span id="weekly-goal">40</span> กม.</h3>
-            <p class="muted-small" id="user-email-label">-</p>
+            <h3 class="goal-numbers"><span id="weekly-current">28.4</span> / <span id="weekly-goal">40</span> กม.</h3>
+            <p class="muted-small" id="user-email-label">เหลืออีก 3 วัน</p>
           </div>
-          <div class="goal-badge" id="weekly-percent">0%</div>
+          <div class="goal-badge" id="weekly-percent">71%</div>
         </div>
         <div class="progress-bar">
-          <div class="progress-fill" id="weekly-progress-fill" style="width: 0%;"></div>
+          <div class="progress-fill" id="weekly-progress-fill" style="width: 71%;"></div>
         </div>
-        <p class="progress-status">สำเร็จแล้ว <span id="weekly-percent-text">0%</span></p>
+        <p class="progress-status">สำเร็จแล้ว <span id="weekly-percent-text">71%</span></p>
       </div>
 
+      <!-- Mini Stats Row -->
       <div class="stats-3-grid">
         <div class="mini-card">
           <span class="mini-label">วิ่งต่อเนื่อง</span>
-          <strong class="mini-value" id="stat-streak">0 วัน</strong>
+          <strong class="mini-value" id="stat-streak">6 วัน</strong>
         </div>
         <div class="mini-card">
           <span class="mini-label">Pace เฉลี่ย</span>
-          <strong class="mini-value" id="stat-avg-pace">-</strong>
+          <strong class="mini-value" id="stat-avg-pace">5:28</strong>
         </div>
         <div class="mini-card">
           <span class="mini-label">แคลอรี</span>
-          <strong class="mini-value" id="stat-calories">0</strong>
+          <strong class="mini-value" id="stat-calories">1,840</strong>
         </div>
       </div>
 
+      <!-- Select Mode -->
       <div class="section-block">
         <div class="section-header">
           <h3>เลือกรูปแบบการวิ่ง</h3>
@@ -114,6 +124,7 @@
         <button type="button" class="btn-primary start-run-btn" onclick="startLiveRun()">เริ่มวิ่งเลย</button>
       </div>
 
+      <!-- Recent Run -->
       <div class="section-block">
         <div class="section-header">
           <h3>การวิ่งล่าสุด</h3>
@@ -121,12 +132,12 @@
         </div>
         <div id="home-recent-run" class="card recent-run-card" onclick="navigateTo('stats')" style="cursor: pointer;">
           <div class="recent-info">
-            <h4 id="recent-title">ยังไม่มีประวัติการวิ่ง</h4>
-            <p class="muted-small" id="recent-date">กดเริ่มวิ่งเลยเพื่อบันทึกข้อมูลแรก</p>
+            <h4 id="recent-title">วิ่งเช้า สวนลุมพินี</h4>
+            <p class="muted-small" id="recent-date">17 ธ.ค. 2026 • 29:14 นาที</p>
           </div>
           <div class="recent-right">
-            <strong class="lime-text" id="recent-distance">0.00 กม.</strong>
-            <span class="muted-small">ดูประวัติ →</span>
+            <strong class="lime-text" id="recent-distance">5.42 กม.</strong>
+            <span class="muted-small">ดูแผนที่ →</span>
           </div>
         </div>
       </div>
@@ -154,19 +165,37 @@
           <span class="card-label">ชีพจร</span>
           <strong class="metric-val" id="live-hr">156 <small>bpm</small></strong>
         </div>
-        <div class="card metric-box">
-          <span class="card-label">แคลอรี</span>
-          <strong class="metric-val" id="live-cal">0 <small>kcal</small></strong>
+      </div>
+
+      <div class="card zone-card">
+        <div class="zone-header">
+          <span>โซนอัตราการเต้นหัวใจ</span>
+          <strong class="lime-text">โซน 3 • แอโรบิก</strong>
         </div>
-        <div class="card metric-box">
-          <span class="card-label">รอบขา</span>
-          <strong class="metric-val">172 <small>spm</small></strong>
+        <div class="progress-bar">
+          <div class="progress-fill" style="width: 68%;"></div>
         </div>
       </div>
 
-      <div class="live-controls">
+      <div class="stats-3-grid">
+        <div class="mini-card">
+          <span class="mini-label">แคลอรี</span>
+          <strong class="mini-value"><span id="live-cal">0</span> <small>kcal</small></strong>
+        </div>
+        <div class="mini-card">
+          <span class="mini-label">รอบขา</span>
+          <strong class="mini-value">172 <small>spm</small></strong>
+        </div>
+        <div class="mini-card">
+          <span class="mini-label">ความสูง</span>
+          <strong class="mini-value">+42 <small>ม.</small></strong>
+        </div>
+      </div>
+
+      <div class="live-controls-3">
+        <button type="button" class="btn-secondary" onclick="alert('บันทึกรอบ (Lap) แล้ว')">รอบ</button>
         <button type="button" class="btn-secondary" id="btn-pause-run" onclick="togglePauseRun()">พัก</button>
-        <button type="button" class="btn-primary" onclick="finishRun()">จบการวิ่ง</button>
+        <button type="button" class="btn-primary" onclick="finishRun()">จบ</button>
       </div>
     </section>
 
@@ -175,7 +204,7 @@
       <header class="top-header">
         <div>
           <h2>สรุปผลการวิ่ง</h2>
-          <p class="muted-small" id="summary-date"></p>
+          <p class="muted-small" id="summary-date">17 ธ.ค. 2026 • 06:15 น.</p>
         </div>
         <div class="weather-pill">24°C แจ่มใส</div>
       </header>
@@ -188,11 +217,11 @@
       <div class="stats-3-grid">
         <div class="mini-card">
           <span class="mini-label">ระยะทาง</span>
-          <strong class="mini-value lime-text" id="sum-dist">0.00 กม.</strong>
+          <strong class="mini-value lime-text" id="sum-dist">5.42 กม.</strong>
         </div>
         <div class="mini-card">
           <span class="mini-label">เวลาทั้งหมด</span>
-          <strong class="mini-value" id="sum-time">0:00</strong>
+          <strong class="mini-value" id="sum-time">29:14</strong>
         </div>
         <div class="mini-card">
           <span class="mini-label">Pace เฉลี่ย</span>
@@ -200,13 +229,31 @@
         </div>
       </div>
 
+      <div class="stats-3-grid">
+        <div class="mini-card">
+          <span class="mini-label">แคลอรี</span>
+          <strong class="mini-value" id="sum-cal">384 kcal</strong>
+        </div>
+        <div class="mini-card">
+          <span class="mini-label">ชีพจรเฉลี่ย</span>
+          <strong class="mini-value">156 bpm</strong>
+        </div>
+        <div class="mini-card">
+          <span class="mini-label">ความสูงสะสม</span>
+          <strong class="mini-value">+42 ม.</strong>
+        </div>
+      </div>
+
       <div class="card">
-        <h3 class="card-title">สถิติต่อกิโลเมตร (Splits)</h3>
+        <div class="section-header">
+          <h3 class="card-title" style="margin-bottom: 0;">สถิติต่อกิโลเมตร (Splits)</h3>
+          <span class="muted-small">★ เร็วสุด กม. 3</span>
+        </div>
         <div id="splits-list" class="splits-list"></div>
       </div>
 
       <div class="summary-actions">
-        <button type="button" class="btn-secondary" onclick="navigateTo('home')">ยกเลิก</button>
+        <button type="button" class="btn-secondary" onclick="alert('คัดลอกผลวิ่งสำหรับแชร์เรียบร้อย!')">แชร์ผลวิ่ง</button>
         <button type="button" class="btn-primary" id="btn-save-run" onclick="saveRunToSupabase()">บันทึกและกลับหน้าหลัก</button>
       </div>
     </section>
@@ -218,28 +265,57 @@
         <span class="badge-lime" id="db-status-badge">Supabase เชื่อมต่อแล้ว</span>
       </header>
 
+      <!-- Period Tabs -->
+      <div class="period-tabs">
+        <button type="button" class="period-tab active">สัปดาห์</button>
+        <button type="button" class="period-tab">เดือน</button>
+        <button type="button" class="period-tab">ปี</button>
+      </div>
+
       <div class="stats-3-grid">
         <div class="mini-card">
           <span class="mini-label">ระยะทางรวม</span>
-          <strong class="mini-value" id="stats-total-km">0.0 กม.</strong>
+          <strong class="mini-value" id="stats-total-km">28.4 กม.</strong>
         </div>
         <div class="mini-card">
           <span class="mini-label">จำนวนครั้ง</span>
-          <strong class="mini-value" id="stats-total-count">0 ครั้ง</strong>
+          <strong class="mini-value" id="stats-total-count">4 ครั้ง</strong>
         </div>
         <div class="mini-card">
           <span class="mini-label">เวลารวม</span>
-          <strong class="mini-value" id="stats-total-time">0 ชม. 0 น.</strong>
+          <strong class="mini-value" id="stats-total-time">2 ชม. 34 น.</strong>
         </div>
       </div>
 
+      <!-- Bar Chart matching Figma -->
+      <div class="card chart-card">
+        <div class="section-header">
+          <div>
+            <h3 class="card-title" style="margin-bottom: 2px;">กราฟระยะทาง (กม.)</h3>
+            <span class="muted-small">สูงสุด: 10.8 กม. • Pace เฉลี่ย 5:28</span>
+          </div>
+          <span class="lime-text muted-small">+14.2% จากสัปดาห์ก่อน</span>
+        </div>
+        <div class="bar-chart" id="weekly-bar-chart">
+          <div class="bar-col"><span class="bar-val">5.4</span><div class="bar" style="height: 45%;"></div><span class="bar-day">จ.</span></div>
+          <div class="bar-col"><span class="bar-val"></span><div class="bar bar-empty" style="height: 10%;"></div><span class="bar-day">อ.</span></div>
+          <div class="bar-col"><span class="bar-val">6.8</span><div class="bar" style="height: 60%;"></div><span class="bar-day">พ.</span></div>
+          <div class="bar-col"><span class="bar-val">5.4</span><div class="bar" style="height: 45%;"></div><span class="bar-day">พฤ.</span></div>
+          <div class="bar-col"><span class="bar-val"></span><div class="bar bar-empty" style="height: 10%;"></div><span class="bar-day">ศ.</span></div>
+          <div class="bar-col active"><span class="bar-val lime-text">10.8</span><div class="bar bar-lime" style="height: 92%;"></div><span class="bar-day">ส.</span></div>
+          <div class="bar-col"><span class="bar-val"></span><div class="bar bar-empty" style="height: 10%;"></div><span class="bar-day">อา.</span></div>
+        </div>
+      </div>
+
+      <!-- Personal Records -->
       <div class="card">
         <h3 class="card-title">สถิติส่วนตัว (PR)</h3>
         <div class="pr-row"><span>5 กม. เร็วสุด</span><strong>24:18</strong></div>
         <div class="pr-row"><span>10 กม. เร็วสุด</span><strong>51:42</strong></div>
-        <div class="pr-row"><span>วิ่งไกลสุด</span><strong id="pr-longest">0.0 กม.</strong></div>
+        <div class="pr-row"><span>วิ่งไกลสุด</span><strong id="pr-longest">14.5 กม.</strong></div>
       </div>
 
+      <!-- History List -->
       <div class="section-block">
         <div class="section-header">
           <h3>ประวัติการวิ่งล่าสุด</h3>
@@ -247,8 +323,6 @@
         </div>
         <div id="history-list" class="history-list"></div>
       </div>
-
-      <button type="button" class="btn-secondary" style="margin-top: 16px; color: #ff4d4f;" onclick="logout()">ออกจากระบบ</button>
     </section>
 
     <!-- Bottom Navigation -->
@@ -267,13 +341,12 @@
       </button>
       <button type="button" class="nav-item" data-target="login" onclick="logout()">
         <span class="nav-icon">◯</span>
-        <span>ออกระบบ</span>
+        <span>บัญชี</span>
       </button>
     </nav>
 
   </div>
 
-  <!-- โหลด config ก่อน app.js เสมอ -->
   <script src="config.js"></script>
   <script src="app.js"></script>
 </body>
